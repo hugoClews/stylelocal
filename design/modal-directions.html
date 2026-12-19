@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StyleLocal — modal directions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Inter, sans-serif; background: #fff; }
+
+  .direction { width: 2164px; padding: 56px; display: flex; gap: 56px; align-items: flex-start; }
+
+  /* The explainer card matches the convention already used in this file. */
+  .about { width: 300px; flex: none; }
+  .about h2 { font-size: 30px; line-height: 1.1; letter-spacing: -0.03em; font-weight: 600; }
+  .about p { margin-top: 18px; font-size: 14px; line-height: 1.55; }
+  .about .swatches { margin-top: 26px; display: flex; gap: 8px; }
+  .about .swatches i { width: 36px; height: 36px; border-radius: 50%; display: block;
+                       box-shadow: inset 0 0 0 1px rgba(128,128,128,.45); }
+  .about .note { margin-top: 22px; font-size: 12px; line-height: 1.5; }
+
+  .stage { display: flex; gap: 48px; align-items: flex-start; }
+  .caption { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 14px; font-weight: 600; }
+
+  /* ---------- A · SPLIT FRAME ---------- */
+  .a { background: #f4f4f4; }
+  .a .about h2, .a .caption { color: #151515; }
+  .a .about p { color: #4a4a4a; }
+  .a .about .note { color: #6c6c6c; }
+
+  .a-modal { width: 760px; background: #fff; border: 1px solid #dedede; border-radius: 2px;
+             box-shadow: 0 24px 60px rgba(0,0,0,.14); display: flex; overflow: hidden; }
+  .a-photo { width: 304px; flex: none; position: relative;
+             background: linear-gradient(170deg, #cfc8bd 0%, #a79b8c 48%, #6f6457 100%); }
+  .a-photo .tag { position: absolute; top: 14px; left: 14px; background: rgba(255,255,255,.92);
+                  color: #151515; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+                  font-weight: 700; padding: 5px 9px; }
+  .a-photo .figure { position: absolute; left: 50%; top: 54%; transform: translate(-50%,-50%);
+                     width: 132px; height: 232px; border-radius: 66px 66px 10px 10px;
+                     background: rgba(255,255,255,.17); }
+  .a-photo .head { position: absolute; left: 50%; top: 20%; transform: translateX(-50%);
+                   width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,.22); }
+
+  .a-body { flex: 1; padding: 30px 30px 0 30px; display: flex; flex-direction: column; }
+  .a-eyebrow { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: #6c6c6c; font-weight: 700; }
+  .a-title { margin-top: 10px; font-size: 26px; line-height: 1.18; letter-spacing: -0.035em;
+             font-weight: 500; color: #151515; }
+  .a-sub { margin-top: 10px; font-size: 13px; line-height: 1.55; color: #6c6c6c; }
+
+  .a-label { margin-top: 26px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+             font-weight: 700; color: #151515; }
+  .a-input { margin-top: 10px; border-bottom: 1px solid #151515; padding-bottom: 9px;
+             font-size: 17px; color: #151515; }
+  .a-suggest { margin-top: 12px; display: flex; gap: 6px; }
+  .a-suggest span { font-size: 11px; color: #4a4a4a; border: 1px solid #dedede; border-radius: 999px;
+                    padding: 5px 11px; background: #fafafa; }
+
+  .a-sublabel { margin-top: 24px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+                font-weight: 700; color: #6c6c6c; }
+  .a-chips { margin-top: 11px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .a-chips .chip { font-size: 12px; padding: 8px 13px; border: 1px solid #dedede; background: #fff;
+                   color: #151515; display: flex; align-items: center; gap: 7px; }
+  .a-chips .chip i { width: 13px; height: 13px; border: 1px solid #c4c4c4; display: block; }
+  .a-chips .chip.on { border-color: #151515; background: #151515; color: #fff; font-weight: 600; }
+  .a-chips .chip.on i { border-color: #fff; background: #fff; }
+
+  .a-consent { margin-top: 24px; display: flex; gap: 11px; align-items: flex-start;
+               background: #f7f7f5; border-left: 2px solid #151515; padding: 13px 14px; }
+  .a-consent i { width: 15px; height: 15px; border: 1px solid #9a9a9a; background: #fff; flex: none; margin-top: 1px; }
+  .a-consent p { font-size: 11px; line-height: 1.5; color: #4a4a4a; }
+
+  .a-foot { margin: 26px -30px 0 -30px; padding: 16px 30px; border-top: 1px solid #ededed;
+            display: flex; align-items: center; justify-content: space-between; }
+  .a-cost { font-size: 11px; color: #6c6c6c; }
+  .a-cost b { color: #151515; font-weight: 600; }
+  .a-actions { display: flex; align-items: center; gap: 8px; }
+  .a-ghost { font-size: 13px; color: #6c6c6c; padding: 11px 14px; }
+  .a-primary { font-size: 13px; font-weight: 600; color: #fff; background: #151515; padding: 13px 20px; }
+
+  /* A — shop variant */
+  .a-shop { width: 440px; background: #fff; border: 1px solid #dedede; border-radius: 2px;
+            box-shadow: 0 24px 60px rgba(0,0,0,.14); overflow: hidden; }
+  .a-shop .head { padding: 24px 26px 18px; border-bottom: 1px solid #ededed; }
+  .a-shop .head .a-title { font-size: 21px; margin-top: 8px; }
+  .a-shop .total { padding: 14px 26px; background: #151515; color: #fff;
+                   display: flex; justify-content: space-between; align-items: baseline; }
+  .a-shop .total span { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; opacity: .72; }
+  .a-shop .total b { font-size: 17px; font-weight: 600; }
+  .a-row { padding: 15px 26px; border-bottom: 1px solid #ededed; display: flex; gap: 13px; align-items: flex-start; }
+  .a-row .sw { width: 34px; height: 44px; flex: none; background: #e8e4dd; border: 1px solid #dedede; }
+  .a-row .nm { font-size: 13px; font-weight: 600; color: #151515; }
+  .a-row .pr { font-size: 11px; color: #6c6c6c; margin-top: 4px; }
+  .a-row .lk { font-size: 11px; color: #151515; margin-top: 7px; text-decoration: underline; }
+  .a-row .amt { margin-left: auto; font-size: 13px; font-weight: 600; color: #151515; white-space: nowrap; }
+
+  /* ---------- B · FOCUS SHEET ---------- */
+  .b { background: #eae7e2; }
+  .b .about h2, .b .caption { color: #24221f; }
+  .b .about p { color: #514d48; }
+  .b .about .note { color: #716d67; }
+
+  .b-modal { width: 560px; background: #f7f5f2; border-radius: 16px; overflow: hidden;
+             box-shadow: 0 28px 70px rgba(39,34,30,.22); }
+  .b-hero { height: 272px; position: relative;
+            background: linear-gradient(165deg, #d8cfc2 0%, #ab9d8b 55%, #6d6153 100%); }
+  .b-hero .figure { position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%);
+                    width: 150px; height: 196px; border-radius: 75px 75px 12px 12px; background: rgba(255,255,255,.17); }
+  .b-hero .head { position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+                  width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .b-scrim { position: absolute; inset: auto 0 0 0; height: 150px;
+             background: linear-gradient(180deg, rgba(20,16,12,0) 0%, rgba(20,16,12,.86) 100%); }
+  .b-hero .over { position: absolute; left: 24px; right: 24px; bottom: 20px; }
+  .b-hero .over .pill { display: inline-block; background: rgba(247,245,242,.92); color: #24221f;
+                        font-size: 9px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+                        padding: 5px 10px; border-radius: 999px; }
+  .b-hero .over h3 { margin-top: 11px; color: #fff; font-size: 23px; line-height: 1.22;
+                     letter-spacing: -0.03em; font-weight: 500; }
+  .b-hero .over p { margin-top: 5px; color: rgba(255,255,255,.76); font-size: 12px; }
+
+  .b-body { padding: 24px; }
+  .b-label { font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; font-weight: 700; color: #716d67; }
+  .b-input { margin-top: 9px; background: #fff; border: 1px solid #d6d1ca; border-radius: 10px;
+             padding: 13px 15px; font-size: 15px; color: #24221f; }
+  .b-suggest { margin-top: 10px; display: flex; gap: 6px; }
+  .b-suggest span { font-size: 11px; color: #514d48; background: #ece8e2; border-radius: 999px; padding: 6px 11px; }
+  .b-divider { height: 1px; background: #ddd8d1; margin: 22px 0; }
+  .b-chips { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .b-chips .chip { font-size: 12px; padding: 9px 14px; border-radius: 999px; border: 1px solid #d6d1ca;
+                   background: #fff; color: #24221f; }
+  .b-chips .chip.on { background: #24221f; border-color: #24221f; color: #fff; font-weight: 600; }
+  .b-consent { margin-top: 20px; display: flex; gap: 10px; align-items: flex-start; }
+  .b-consent i { width: 16px; height: 16px; border-radius: 5px; border: 1px solid #b4aea6; background: #fff; flex: none; margin-top: 1px; }
+  .b-consent p { font-size: 11px; line-height: 1.5; color: #716d67; }
+
+  .b-foot { border-top: 1px solid #ddd8d1; background: #f2efea; padding: 16px 24px; }
+  .b-primary { background: #24221f; color: #fff; border-radius: 10px; padding: 15px;
+               text-align: center; font-size: 14px; font-weight: 600; }
+  .b-footrow { margin-top: 11px; display: flex; justify-content: space-between; align-items: center; }
+  .b-footrow span { font-size: 11px; color: #716d67; }
+  .b-footrow b { color: #24221f; font-weight: 600; }
+
+  /* B — shop variant */
+  .b-shop { width: 440px; background: #f7f5f2; border-radius: 16px; overflow: hidden;
+            box-shadow: 0 28px 70px rgba(39,34,30,.22); }
+  .b-shop .top { padding: 22px 24px 18px; }
+  .b-shop .top h3 { font-size: 20px; letter-spacing: -0.03em; font-weight: 500; color: #24221f; margin-top: 8px; }
+  .b-shop .band { margin: 0 24px; background: #fff; border: 1px solid #d6d1ca; border-radius: 12px; padding: 15px 17px; }
+  .b-shop .band span { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #716d67; }
+  .b-shop .band b { display: block; margin-top: 5px; font-size: 20px; font-weight: 600; color: #24221f; }
+  .b-item { margin: 11px 24px 0; background: #fff; border: 1px solid #e3ded7; border-radius: 12px;
+            padding: 13px 15px; display: flex; align-items: center; gap: 12px; }
+  .b-item .sw { width: 32px; height: 40px; border-radius: 7px; background: #e8e4dd; flex: none; }
+  .b-item .nm { font-size: 13px; font-weight: 600; color: #24221f; }
+  .b-item .pr { font-size: 11px; color: #716d67; margin-top: 3px; }
+  .b-item .amt { margin-left: auto; font-size: 13px; font-weight: 600; color: #24221f; }
+
+  /* ---------- C · CONTROL ROOM ---------- */
+  .c { background: #111; }
+  .c .about h2, .c .caption { color: #f7f6f2; }
+  .c .about p { color: #c7c5bf; }
+  .c .about .note { color: #8f8d87; }
+
+  .c-modal { width: 820px; background: #0b0b0b; border: 1px solid #2b2b2b; border-radius: 4px;
+             box-shadow: 0 30px 80px rgba(0,0,0,.6); display: flex; overflow: hidden; }
+  .c-left { width: 324px; flex: none; background: #161616; border-right: 1px solid #2b2b2b; padding: 20px; }
+  .c-photo { height: 384px; border: 1px solid #2f2f2f; position: relative; overflow: hidden;
+             background: linear-gradient(168deg, #3a3833 0%, #2a2724 60%, #1b1917 100%); }
+  .c-photo .figure { position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%);
+                     width: 124px; height: 198px; border-radius: 62px 62px 10px 10px; background: rgba(255,255,255,.09); }
+  .c-photo .head { position: absolute; left: 50%; top: 21%; transform: translateX(-50%);
+                   width: 54px; height: 54px; border-radius: 50%; background: rgba(255,255,255,.12); }
+  .c-photo .tag { position: absolute; left: 12px; top: 12px; font-size: 9px; letter-spacing: 0.16em;
+                  text-transform: uppercase; color: #d6f24b; border: 1px solid rgba(214,242,75,.42);
+                  padding: 4px 8px; font-weight: 700; }
+  .c-recipe { margin-top: 16px; }
+  .c-recipe .h { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #7e7c76; font-weight: 700; }
+  .c-recipe .list { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .c-recipe .list span { font-size: 11px; color: #c7c5bf; border: 1px solid #2f2f2f; background: #101010;
+                         padding: 5px 9px; display: flex; align-items: center; gap: 6px; }
+  .c-recipe .list span i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+
+  .c-right { flex: 1; padding: 22px 24px 0; display: flex; flex-direction: column; }
+  .c-eyebrow { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #d6f24b; font-weight: 700; }
+  .c-title { margin-top: 9px; font-size: 24px; line-height: 1.2; letter-spacing: -0.03em; font-weight: 500; color: #f7f6f2; }
+  .c-sub { margin-top: 9px; font-size: 12px; line-height: 1.55; color: #8f8d87; }
+  .c-field { margin-top: 22px; }
+  .c-field .h { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #7e7c76; font-weight: 700; }
+  .c-field .box { margin-top: 9px; background: #141414; border: 1px solid #2f2f2f; border-left: 2px solid #d6f24b;
+                  padding: 13px 14px; font-size: 15px; color: #f7f6f2; }
+  .c-field .hint { margin-top: 9px; display: flex; gap: 6px; }
+  .c-field .hint span { font-size: 11px; color: #8f8d87; border: 1px solid #262626; padding: 5px 10px; }
+  .c-chips { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .c-chips .chip { font-size: 11px; padding: 8px 12px; border: 1px solid #2f2f2f; color: #c7c5bf; background: #121212; }
+  .c-chips .chip.on { border-color: #d6f24b; color: #0b0b0b; background: #d6f24b; font-weight: 700; }
+  .c-consent { margin-top: 20px; display: flex; gap: 10px; align-items: flex-start;
+               border: 1px dashed #2f2f2f; padding: 12px 13px; }
+  .c-consent i { width: 14px; height: 14px; border: 1px solid #4a4a4a; background: #0b0b0b; flex: none; margin-top: 1px; }
+  .c-consent p { font-size: 11px; line-height: 1.5; color: #8f8d87; }
+  .c-foot { margin: 20px -24px 0; padding: 14px 24px; border-top: 1px solid #2b2b2b; background: #0e0e0e;
+            display: flex; align-items: center; justify-content: space-between; }
+  .c-meter { font-size: 11px; color: #8f8d87; }
+  .c-meter b { color: #d6f24b; font-weight: 600; }
+  .c-actions { display: flex; align-items: center; gap: 10px; }
+  .c-kbd { font-size: 10px; color: #6a6862; border: 1px solid #2f2f2f; padding: 5px 8px; }
+  .c-ghost { font-size: 12px; color: #8f8d87; padding: 11px 12px; }
+  .c-primary { font-size: 13px; font-weight: 700; color: #0b0b0b; background: #d6f24b; padding: 12px 20px; }
+
+  /* C — shop variant */
+  .c-shop { width: 440px; background: #0b0b0b; border: 1px solid #2b2b2b; border-radius: 4px;
+            box-shadow: 0 30px 80px rgba(0,0,0,.6); overflow: hidden; }
+  .c-shop .top { padding: 20px 22px 16px; border-bottom: 1px solid #2b2b2b; }
+  .c-shop .top h3 { margin-top: 8px; font-size: 19px; letter-spacing: -0.03em; font-weight: 500; color: #f7f6f2; }
+  .c-shop .total { padding: 14px 22px; display: flex; justify-content: space-between; align-items: baseline;
+                   border-bottom: 1px solid #2b2b2b; }
+  .c-shop .total span { font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: #7e7c76; }
+  .c-shop .total b { font-size: 18px; font-weight: 600; color: #d6f24b; }
+  .c-shop .row { padding: 13px 22px; border-bottom: 1px solid #1d1d1d; display: flex; align-items: center; gap: 12px; }
+  .c-shop .row .sw { width: 30px; height: 38px; background: #1c1c1c; border: 1px solid #2f2f2f; flex: none; }
+  .c-shop .row .nm { font-size: 12px; font-weight: 600; color: #f7f6f2; }
+  .c-shop .row .pr { font-size: 10px; color: #7e7c76; margin-top: 3px; }
+  .c-shop .row .amt { margin-left: auto; font-size: 12px; font-weight: 600; color: #c7c5bf; }
+</style>
+</head>
+<body>
+
+<!-- ============ A ============ -->
+<div class="direction a">
+  <div class="about">
+    <h2>A · Split Frame</h2>
+    <p>Editorial and calm. The look fills a full-bleed column so the image is the subject, not a thumbnail. Controls sit in a tight right-hand stack with one clear action and the cost stated plainly.</p>
+    <div class="swatches">
+      <i style="background:#151515"></i><i style="background:#ffffff"></i>
+      <i style="background:#f4f4f4"></i><i style="background:#a79b8c"></i>
+    </div>
+    <div class="note">Closest to the current Gallery theme. Hairline borders, 2px radius, no decoration that competes with the photograph.</div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="caption">Expand a look</div>
+      <div class="a-modal">
+        <div class="a-photo">
+          <div class="tag">Source look</div>
+          <div class="head"></div><div class="figure"></div>
+        </div>
+        <div class="a-body">
+          <div class="a-eyebrow">Expand styles</div>
+          <div class="a-title">Distressed Bomber &amp;<br>Wide-Wale Corduroys</div>
+          <div class="a-sub">Two new looks are generated from this image. Repeated edits may drift from the original person's details.</div>
+          <div class="a-label">Where should these go?</div>
+          <div class="a-input">I want bold 90s streetwear</div>
+          <div class="a-suggest"><span>Warmer tones</span><span>More tailored</span><span>Lighter layers</span></div>
+          <div class="a-sublabel">Add accessories</div>
+          <div class="a-chips">
+            <div class="chip on"><i></i>Belt</div><div class="chip"><i></i>Scarf</div>
+            <div class="chip"><i></i>Bag</div><div class="chip"><i></i>Jewelry</div><div class="chip"><i></i>Sunglasses</div>
+          </div>
+          <div class="a-consent"><i></i><p>I agree to resend this saved image for two new edits and analyse only the newly generated results for searchable clothing descriptions.</p></div>
+          <div class="a-foot">
+            <div class="a-cost">2 images · <b>≈ $0.08</b></div>
+            <div class="a-actions"><div class="a-ghost">Cancel</div><div class="a-primary">Generate 2 more →</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="caption">Find similar</div>
+      <div class="a-shop">
+        <div class="head"><div class="a-eyebrow">Comparable listings</div><div class="a-title">Distressed Bomber</div></div>
+        <div class="total"><span>Rough outfit total</span><b>2.079 – 3.498 kr.</b></div>
+        <div class="a-row"><div class="sw"></div><div><div class="nm">Cotton overshirt</div><div class="pr">3 listings · Magasin.dk</div><div class="lk">See results ↗</div></div><div class="amt">180–999</div></div>
+        <div class="a-row"><div class="sw"></div><div><div class="nm">Cotton trousers</div><div class="pr">3 listings · Magasin.dk</div><div class="lk">See results ↗</div></div><div class="amt">599–999</div></div>
+        <div class="a-row"><div class="sw"></div><div><div class="nm">Leather loafers</div><div class="pr">No verified price found</div><div class="lk">Search ↗</div></div><div class="amt">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ B ============ -->
+<div class="direction b">
+  <div class="about">
+    <h2>B · Focus Sheet</h2>
+    <p>Warm and tactile. The look becomes a hero image with the title set over it, so the modal opens on the picture rather than on a form. Rounded surfaces, soft shadow, one full-width action.</p>
+    <div class="swatches">
+      <i style="background:#24221f"></i><i style="background:#f7f5f2"></i>
+      <i style="background:#eae7e2"></i><i style="background:#ab9d8b"></i>
+    </div>
+    <div class="note">Suits the Stone theme and works unchanged as a mobile bottom sheet — the same layout at 390px wide.</div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="caption">Expand a look</div>
+      <div class="b-modal">
+        <div class="b-hero">
+          <div class="head"></div><div class="figure"></div><div class="b-scrim"></div>
+          <div class="over">
+            <div class="pill">Expand styles</div>
+            <h3>Distressed Bomber &amp; Wide-Wale Corduroys</h3>
+            <p>Two new looks from this image · ≈ $0.08</p>
+          </div>
+        </div>
+        <div class="b-body">
+          <div class="b-label">Where should these go?</div>
+          <div class="b-input">I want bold 90s streetwear</div>
+          <div class="b-suggest"><span>Warmer tones</span><span>More tailored</span><span>Lighter layers</span></div>
+          <div class="b-divider"></div>
+          <div class="b-label">Add accessories</div>
+          <div class="b-chips">
+            <div class="chip on">Belt</div><div class="chip">Scarf</div><div class="chip">Bag</div>
+            <div class="chip">Jewelry</div><div class="chip">Sunglasses</div>
+          </div>
+          <div class="b-consent"><i></i><p>I agree to resend this saved image for two new edits and analyse only the newly generated results for searchable clothing descriptions.</p></div>
+        </div>
+        <div class="b-foot">
+          <div class="b-primary">Generate 2 more looks →</div>
+          <div class="b-footrow"><span>Cancel</span><span>2 images · <b>≈ $0.08</b></span></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="caption">Find similar</div>
+      <div class="b-shop">
+        <div class="top"><div class="b-label">Comparable listings</div><h3>Distressed Bomber</h3></div>
+        <div class="band"><span>Rough outfit total</span><b>2.079 – 3.498 kr.</b></div>
+        <div class="b-item"><div class="sw"></div><div><div class="nm">Cotton overshirt</div><div class="pr">3 listings · Magasin.dk</div></div><div class="amt">180–999</div></div>
+        <div class="b-item"><div class="sw"></div><div><div class="nm">Cotton trousers</div><div class="pr">3 listings · Magasin.dk</div></div><div class="amt">599–999</div></div>
+        <div class="b-item" style="margin-bottom:24px"><div class="sw"></div><div><div class="nm">Leather loafers</div><div class="pr">No verified price found</div></div><div class="amt">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ C ============ -->
+<div class="direction c">
+  <div class="about">
+    <h2>C · Control Room</h2>
+    <p>A tool, not a form. Dark panel, the source image framed on the left with the look's garment recipe beneath it, dense controls on the right and a single accent colour carrying every active state.</p>
+    <div class="swatches">
+      <i style="background:#d6f24b"></i><i style="background:#0b0b0b"></i>
+      <i style="background:#161616"></i><i style="background:#c7c5bf"></i>
+    </div>
+    <div class="note">Native to the Noir theme. The recipe chips reuse the colour circles already shown in “View items”, tying the three modals together.</div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="caption">Expand a look</div>
+      <div class="c-modal">
+        <div class="c-left">
+          <div class="c-photo"><div class="tag">Source</div><div class="head"></div><div class="figure"></div></div>
+          <div class="c-recipe">
+            <div class="h">In this look</div>
+            <div class="list">
+              <span><i style="background:#6b4a2f"></i>Distressed bomber</span>
+              <span><i style="background:#c8a24a"></i>Mustard knit</span>
+              <span><i style="background:#3c4a63"></i>Wide-wale cords</span>
+            </div>
+          </div>
+        </div>
+        <div class="c-right">
+          <div class="c-eyebrow">Expand styles</div>
+          <div class="c-title">Distressed Bomber &amp; Wide-Wale Corduroys</div>
+          <div class="c-sub">Two new looks are generated from this image. Repeated edits may drift from the original person's details.</div>
+          <div class="c-field">
+            <div class="h">Direction</div>
+            <div class="box">I want bold 90s streetwear</div>
+            <div class="hint"><span>Warmer tones</span><span>More tailored</span><span>Lighter layers</span></div>
+          </div>
+          <div class="c-field" style="margin-top:20px"><div class="h">Accessories</div></div>
+          <div class="c-chips">
+            <div class="chip on">Belt</div><div class="chip">Scarf</div><div class="chip">Bag</div>
+            <div class="chip">Jewelry</div><div class="chip">Sunglasses</div>
+          </div>
+          <div class="c-consent"><i></i><p>I agree to resend this saved image for two new edits and analyse only the newly generated results for searchable clothing descriptions.</p></div>
+          <div class="c-foot">
+            <div class="c-meter">2 images · <b>≈ $0.08</b></div>
+            <div class="c-actions"><div class="c-kbd">⌘ ↵</div><div class="c-ghost">Cancel</div><div class="c-primary">Generate 2 more</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="caption">Find similar</div>
+      <div class="c-shop">
+        <div class="top"><div class="c-eyebrow">Comparable listings</div><h3>Distressed Bomber</h3></div>
+        <div class="total"><span>Rough outfit total</span><b>2.079 – 3.498 kr.</b></div>
+        <div class="row"><div class="sw"></div><div><div class="nm">Cotton overshirt</div><div class="pr">3 listings · Magasin.dk</div></div><div class="amt">180–999</div></div>
+        <div class="row"><div class="sw"></div><div><div class="nm">Cotton trousers</div><div class="pr">3 listings · Magasin.dk</div></div><div class="amt">599–999</div></div>
+        <div class="row"><div class="sw"></div><div><div class="nm">Leather loafers</div><div class="pr">No verified price found</div></div><div class="amt">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

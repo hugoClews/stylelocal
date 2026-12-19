@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+set -euo pipefail
+APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PORT="${PORT:-8765}"
+PID_FILE="$APP_DIR/.server.pid"
+LOG_FILE="$APP_DIR/server.log"
+
+running() {
+  [[ -f "$PID_FILE" ]] && kill -0 "$(<"$PID_FILE")" 2>/dev/null &&
+    [[ -r "/proc/$(<"$PID_FILE")/cmdline" ]] &&
+    tr '\0' ' ' < "/proc/$(<"$PID_FILE")/cmdline" | grep -q 'next'
+}
+
+# `next start` runs the real server in a child process, so stopping the wrapper alone
+# leaves the port bound. Find whatever actually holds it.
+port_listener() {
+  ss -ltnp 2>/dev/null | grep "127.0.0.1:$PORT " | sed -n 's/.*pid=\([0-9]*\).*/\1/p' | head -1
+}
+
+# The retired Python implementation also bound this port; refuse to fight it for the socket.
+legacy_pid() {
+  pgrep -f "python.* app\.py" 2>/dev/null | head -1
+}
+
+case "${1:-}" in
+  run)
+    if running && curl -fsS --max-time 2 "http://127.0.0.1:$PORT/api/status" >/dev/null; then
+      echo "Already running at http://127.0.0.1:$PORT"
+      exit 0
+    fi
+    legacy="$(legacy_pid || true)"
+    if [[ -n "$legacy" ]]; then
+      echo "The old Python server (PID $legacy) still holds port $PORT." >&2
+      echo "Stop it first:  kill $legacy" >&2
+      exit 1
+    fi
+    cd "$APP_DIR"
+    [[ -d node_modules ]] || npm install
+    if [[ ! -f .next/BUILD_ID ]]; then
+      echo 'Building the production bundle…'
+      npm run build
+    fi
+    printf '\n--- started %s ---\n' "$(date -Is)" >> "$LOG_FILE"
+    # setsid gives the server its own process group so `stop` can take down the whole tree.
+    setsid npx next start -H 127.0.0.1 -p "$PORT" >> "$LOG_FILE" 2>&1 &
+    pid=$!
+    printf '%s\n' "$pid" > "$PID_FILE"
+    sleep 2
+    if ! kill -0 "$pid" 2>/dev/null; then
+      printf 'Failed to start. See %s\n' "$LOG_FILE" >&2
+      exit 1
+    fi
+    echo "Started private server at http://127.0.0.1:$PORT (PID $pid)."
+    echo "On your own computer, open an SSH tunnel: ssh -N -L $PORT:127.0.0.1:$PORT ${SSH_TARGET:-root@YOUR_VPS_IP}"
+    echo 'Then add your OpenRouter API key under Profile before generating anything.'
+    ;;
+  build)
+    cd "$APP_DIR"
+    [[ -d node_modules ]] || npm install
+    npm run build
+    ;;
+  dev)
+    cd "$APP_DIR"
+    [[ -d node_modules ]] || npm install
+    exec npm run dev
+    ;;
+  stop)
+    stopped=0
+    if running; then
+      pid="$(<"$PID_FILE")"
+      kill -- -"$pid" 2>/dev/null || kill "$pid" 2>/dev/null || true
+      stopped=1
+    fi
+    # Catch a server whose wrapper already exited but whose child still holds the port.
+    for _ in 1 2 3 4 5; do
+      listener="$(port_listener || true)"
+      [[ -z "$listener" ]] && break
+      if [[ -r "/proc/$listener/cmdline" ]] &&
+         tr '\0' ' ' < "/proc/$listener/cmdline" | grep -q 'next'; then
+        kill "$listener" 2>/dev/null || true
+        stopped=1
+      else
+        break
+      fi
+      sleep 1
+    done
+    [[ "$stopped" == 1 ]] && echo 'Stopped.' || echo 'Not running.'
+    rm -f "$PID_FILE"
+    ;;
+  *) echo 'Usage: ./run {run|stop|build|dev}' >&2; exit 2;;
+esac

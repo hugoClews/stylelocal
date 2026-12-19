@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StyleLocal — loud modal directions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; }
+  .direction { width: 2164px; padding: 60px; display: flex; gap: 54px; align-items: flex-start; }
+  .about { width: 290px; flex: none; }
+  .about h2 { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 27px; line-height: 1.12; }
+  .about p { margin-top: 16px; font-size: 14px; line-height: 1.55; }
+  .about .sw { margin-top: 22px; display: flex; gap: 7px; }
+  .about .sw i { width: 34px; height: 34px; border-radius: 50%; display: block; border: 2px solid #111; }
+  .about .note { margin-top: 20px; font-size: 12px; line-height: 1.5; }
+  .stage { display: flex; gap: 46px; align-items: flex-start; }
+  .cap { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 16px; font-weight: 700; }
+
+  /* ================= D · LOUD STICKER ================= */
+  .d { background: #FFF4E4; }
+  .d .about h2, .d .cap { color: #111; }
+  .d .about p { color: #333; }
+  .d .about .note { color: #6b6257; }
+
+  .d-modal { width: 772px; background: #fff; border: 3px solid #111; border-radius: 26px;
+             box-shadow: 10px 10px 0 #111; padding: 26px; position: relative; }
+  .d-burst { position: absolute; top: -26px; right: 36px; background: #C4F000; border: 3px solid #111;
+             border-radius: 999px; padding: 11px 20px; transform: rotate(7deg); box-shadow: 4px 4px 0 #111;
+             font-family: Unbounded, sans-serif; font-weight: 900; font-size: 14px; color: #111; }
+  .d-top { display: flex; gap: 24px; }
+  .d-photo { width: 232px; flex: none; }
+  .d-photo .card { border: 3px solid #111; border-radius: 18px; overflow: hidden; height: 310px;
+                   transform: rotate(-2.5deg); box-shadow: 7px 7px 0 #FF3D9A; position: relative;
+                   background: linear-gradient(165deg, #A6B8FF 0%, #7f93e8 100%); }
+  .d-photo .card .head { position: absolute; left: 50%; top: 21%; transform: translateX(-50%);
+                         width: 58px; height: 58px; border-radius: 50%; background: #FFF4E4; border: 3px solid #111; }
+  .d-photo .card .body { position: absolute; left: 50%; top: 56%; transform: translate(-50%,-50%);
+                         width: 124px; height: 176px; border-radius: 62px 62px 14px 14px;
+                         background: #1f6f4a; border: 3px solid #111; }
+  .d-photo .stamp { margin-top: 20px; display: inline-block; background: #111; color: #fff;
+                    font-family: Unbounded, sans-serif; font-weight: 700; font-size: 10px; letter-spacing: .1em;
+                    padding: 7px 12px; border-radius: 999px; transform: rotate(-3deg); }
+  .d-head { flex: 1; }
+  .d-kicker { font-family: Unbounded, sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .18em;
+              color: #FF3D9A; text-transform: uppercase; }
+  .d-title { margin-top: 10px; font-family: Unbounded, sans-serif; font-weight: 900; font-size: 34px;
+             line-height: 1.04; letter-spacing: -.02em; color: #111; }
+  .d-title em { font-style: normal; background: #C4F000; padding: 0 6px; border-radius: 6px;
+                box-shadow: 3px 3px 0 #111; display: inline-block; }
+  .d-sub { margin-top: 13px; font-size: 13px; line-height: 1.5; color: #555; }
+  .d-lab { margin-top: 20px; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 11px;
+           letter-spacing: .12em; text-transform: uppercase; color: #111; }
+  .d-input { margin-top: 9px; border: 3px solid #111; border-radius: 14px; padding: 14px 16px;
+             font-size: 17px; font-weight: 500; color: #111; box-shadow: 4px 4px 0 #A6B8FF; }
+  .d-ideas { margin-top: 12px; display: flex; gap: 8px; }
+  .d-ideas span { font-size: 12px; font-weight: 700; border: 2px solid #111; border-radius: 999px;
+                  padding: 7px 13px; background: #fff; box-shadow: 3px 3px 0 #111; }
+  .d-ideas span:nth-child(2) { transform: rotate(-2deg); background: #FFF4E4; }
+  .d-ideas span:nth-child(3) { transform: rotate(1.5deg); }
+  .d-chiprow { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+  .d-chiprow .chip { font-size: 13px; font-weight: 700; border: 3px solid #111; border-radius: 999px;
+                     padding: 9px 16px; background: #fff; box-shadow: 4px 4px 0 #111; }
+  .d-chiprow .chip.on { background: #FF3D9A; color: #fff; transform: rotate(-3deg); }
+  .d-chiprow .chip:nth-child(3) { transform: rotate(2deg); }
+  .d-chiprow .chip:nth-child(5) { transform: rotate(-1.5deg); }
+  .d-consent { margin-top: 22px; display: flex; gap: 12px; align-items: flex-start; background: #FFF4E4;
+               border: 3px solid #111; border-radius: 16px; padding: 14px 16px; }
+  .d-consent i { width: 22px; height: 22px; border: 3px solid #111; border-radius: 7px; background: #C4F000;
+                 flex: none; }
+  .d-consent p { font-size: 12px; line-height: 1.45; color: #333; font-weight: 500; }
+  .d-foot { margin-top: 24px; display: flex; align-items: center; gap: 14px; }
+  .d-go { flex: 1; background: #FF3D9A; border: 3px solid #111; border-radius: 16px; box-shadow: 6px 6px 0 #111;
+          padding: 18px; text-align: center; font-family: Unbounded, sans-serif; font-weight: 900;
+          font-size: 17px; color: #fff; }
+  .d-cancel { border: 3px solid #111; border-radius: 16px; padding: 18px 22px; font-weight: 700;
+              font-size: 14px; background: #fff; box-shadow: 4px 4px 0 #111; }
+  .d-price { margin-top: 14px; text-align: center; font-size: 12px; font-weight: 700; color: #6b6257; }
+
+  .d-shop { width: 430px; background: #fff; border: 3px solid #111; border-radius: 26px;
+            box-shadow: 10px 10px 0 #111; overflow: hidden; }
+  .d-shop .hd { padding: 22px 24px; background: #A6B8FF; border-bottom: 3px solid #111; }
+  .d-shop .hd .d-title { font-size: 24px; margin-top: 7px; }
+  .d-shop .tot { padding: 16px 24px; background: #C4F000; border-bottom: 3px solid #111;
+                 display: flex; justify-content: space-between; align-items: baseline; }
+  .d-shop .tot span { font-family: Unbounded, sans-serif; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  .d-shop .tot b { font-family: Unbounded, sans-serif; font-weight: 900; font-size: 18px; }
+  .d-shop .r { padding: 15px 24px; border-bottom: 2px solid #111; display: flex; align-items: center; gap: 13px; }
+  .d-shop .r .sw { width: 38px; height: 46px; border: 3px solid #111; border-radius: 9px; background: #FFF4E4; flex: none; }
+  .d-shop .r .nm { font-weight: 700; font-size: 14px; color: #111; }
+  .d-shop .r .mt { font-size: 11px; color: #777; margin-top: 3px; }
+  .d-shop .r .amt { margin-left: auto; font-family: Unbounded, sans-serif; font-weight: 700; font-size: 13px; }
+
+  /* ================= E · BACKSTAGE PASS ================= */
+  .e { background: #141414; }
+  .e .about h2 { color: #E8FF00; font-family: Anton, sans-serif; font-weight: 400; font-size: 34px; letter-spacing: .01em; text-transform: uppercase; }
+  .e .cap { color: #E8FF00; }
+  .e .about p { color: #cfcfc8; }
+  .e .about .note { color: #8d8d85; }
+  .e .about .sw i { border-color: #E8FF00; }
+
+  .e-modal { width: 700px; background: #fff; transform: rotate(-1.2deg); box-shadow: 16px 16px 0 rgba(232,255,0,.22); }
+  .e-top { background: #111; padding: 22px 26px 20px; position: relative; }
+  .e-hole { position: absolute; top: 16px; right: 26px; width: 58px; height: 16px; border-radius: 999px;
+            background: #141414; border: 2px solid #3a3a3a; }
+  .e-brand { font-family: Anton, sans-serif; font-size: 12px; letter-spacing: .34em; color: #E8FF00; text-transform: uppercase; }
+  .e-title { margin-top: 12px; font-family: Anton, sans-serif; font-size: 46px; line-height: .92;
+             color: #fff; text-transform: uppercase; letter-spacing: .005em; }
+  .e-title b { color: #E8FF00; font-weight: 400; }
+  .e-meta { margin-top: 14px; display: flex; gap: 28px; }
+  .e-meta div span { display: block; font-size: 9px; letter-spacing: .2em; color: #7d7d75; text-transform: uppercase; }
+  .e-meta div b { display: block; margin-top: 4px; font-family: 'Space Grotesk', monospace; font-size: 13px; color: #fff; }
+  .e-perf { height: 22px; background: #111; position: relative; }
+  .e-perf .line { position: absolute; left: 0; right: 0; top: 50%; height: 0;
+                  border-top: 3px dashed #fff; }
+  .e-notch-l { position: absolute; left: -12px; top: 50%; transform: translateY(-50%);
+               width: 24px; height: 24px; border-radius: 50%; background: #141414; }
+  .e-notch-r { position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+               width: 24px; height: 24px; border-radius: 50%; background: #141414; }
+  .e-body { display: flex; gap: 22px; padding: 24px 26px; background: #fff; }
+  .e-pic { width: 196px; flex: none; position: relative; }
+  .e-pic .img { height: 250px; background: linear-gradient(170deg, #d8d4cc 0%, #8d8880 100%);
+                border: 3px solid #111; position: relative; overflow: hidden; }
+  .e-pic .img .head { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); width: 50px;
+                      height: 50px; border-radius: 50%; background: #fff; border: 3px solid #111; }
+  .e-pic .img .body { position: absolute; left: 50%; top: 58%; transform: translate(-50%,-50%); width: 108px;
+                      height: 148px; border-radius: 54px 54px 10px 10px; background: #111; }
+  .e-stamp { position: absolute; bottom: -14px; left: -16px; border: 4px solid #E02020; color: #E02020;
+             font-family: Anton, sans-serif; font-size: 17px; text-transform: uppercase; padding: 7px 13px;
+             transform: rotate(-13deg); background: rgba(255,255,255,.86); letter-spacing: .05em; }
+  .e-right { flex: 1; }
+  .e-lab { font-family: Anton, sans-serif; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: #111; }
+  .e-input { margin-top: 9px; border: 3px solid #111; padding: 13px 15px; font-size: 16px; font-weight: 500;
+             background: #FAFAF7; }
+  .e-ideas { margin-top: 11px; display: flex; gap: 7px; }
+  .e-ideas span { font-family: 'Space Grotesk', monospace; font-size: 11px; border: 2px solid #111;
+                  padding: 6px 10px; background: #E8FF00; }
+  .e-chips { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 7px; }
+  .e-chips .chip { font-family: Anton, sans-serif; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+                   border: 3px solid #111; padding: 8px 13px; background: #fff; color: #111; }
+  .e-chips .chip.on { background: #111; color: #E8FF00; }
+  .e-consent { margin-top: 18px; display: flex; gap: 10px; align-items: flex-start; border-top: 3px solid #111;
+               border-bottom: 3px solid #111; padding: 12px 0; }
+  .e-consent i { width: 18px; height: 18px; border: 3px solid #111; flex: none; background: #E8FF00; }
+  .e-consent p { font-size: 11px; line-height: 1.45; color: #333; }
+  .e-foot { background: #111; padding: 18px 26px; display: flex; align-items: center; justify-content: space-between; }
+  .e-bars { display: flex; gap: 2px; align-items: flex-end; height: 34px; }
+  .e-bars i { display: block; background: #fff; width: 3px; height: 34px; }
+  .e-bars i:nth-child(2n) { width: 2px; height: 26px; }
+  .e-bars i:nth-child(3n) { width: 5px; }
+  .e-bars i:nth-child(5n) { height: 30px; }
+  .e-actions { display: flex; align-items: center; gap: 12px; }
+  .e-cancel { font-family: Anton, sans-serif; font-size: 13px; letter-spacing: .14em; color: #8d8d85; text-transform: uppercase; }
+  .e-go { background: #E8FF00; color: #111; font-family: Anton, sans-serif; font-size: 18px; letter-spacing: .06em;
+          text-transform: uppercase; padding: 14px 26px; }
+
+  .e-shop { width: 420px; background: #fff; transform: rotate(.8deg); box-shadow: 16px 16px 0 rgba(232,255,0,.22); }
+  .e-shop .hd { background: #111; padding: 20px 22px; }
+  .e-shop .hd .e-title { font-size: 30px; margin-top: 8px; }
+  .e-shop .tot { background: #E8FF00; padding: 14px 22px; display: flex; justify-content: space-between; align-items: baseline; }
+  .e-shop .tot span { font-family: Anton, sans-serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; }
+  .e-shop .tot b { font-family: Anton, sans-serif; font-size: 19px; }
+  .e-shop .r { padding: 13px 22px; border-bottom: 2px solid #111; display: flex; align-items: center; gap: 12px; }
+  .e-shop .r .sw { width: 34px; height: 42px; border: 3px solid #111; background: #efece6; flex: none; }
+  .e-shop .r .nm { font-family: Anton, sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; }
+  .e-shop .r .mt { font-family: 'Space Grotesk', monospace; font-size: 10px; color: #888; margin-top: 3px; }
+  .e-shop .r .amt { margin-left: auto; font-family: 'Space Grotesk', monospace; font-weight: 700; font-size: 13px; }
+
+  /* ================= F · ZINE CUT-UP ================= */
+  .f { background: #F7F3E8; }
+  .f .about h2 { font-family: Shrikhand, serif; font-weight: 400; font-size: 30px; color: #FF2E88; line-height: 1.15; }
+  .f .cap { color: #111; }
+  .f .about p { color: #333; }
+  .f .about .note { color: #6f6a5e; }
+
+  .f-modal { width: 790px; background: #F7F3E8; border: 4px solid #111; padding: 28px; position: relative;
+             box-shadow: 14px 14px 0 #00D5FF; }
+  .f-tape { position: absolute; width: 132px; height: 34px; background: rgba(255,230,0,.82); border: 2px dashed rgba(0,0,0,.28); }
+  .f-tape.tl { top: -17px; left: 44px; transform: rotate(-5deg); }
+  .f-tape.tr { top: -17px; right: 58px; transform: rotate(4deg); }
+  .f-headline { font-family: Shrikhand, serif; font-size: 44px; line-height: 1.02; color: #111; }
+  .f-headline .pink { color: #FF2E88; }
+  .f-headline .box { background: #00D5FF; padding: 0 8px; display: inline-block; transform: rotate(-1.5deg); border: 3px solid #111; }
+  .f-kick { font-family: 'Archivo Black', sans-serif; font-size: 11px; letter-spacing: .24em; text-transform: uppercase;
+            color: #111; background: #FFE600; display: inline-block; padding: 5px 10px; border: 2px solid #111;
+            transform: rotate(-2deg); }
+  .f-main { margin-top: 22px; display: flex; gap: 26px; }
+  .f-pic { width: 244px; flex: none; }
+  .f-pic .polaroid { background: #fff; border: 3px solid #111; padding: 11px 11px 36px; transform: rotate(3deg);
+                     box-shadow: 8px 8px 0 #FF2E88; }
+  .f-pic .polaroid .img { height: 252px; position: relative; overflow: hidden;
+                          background: linear-gradient(160deg, #FF2E88 0%, #7a1346 100%); }
+  .f-pic .polaroid .img .head { position: absolute; left: 50%; top: 22%; transform: translateX(-50%);
+                                width: 52px; height: 52px; border-radius: 50%; background: #00D5FF; border: 3px solid #111; }
+  .f-pic .polaroid .img .body { position: absolute; left: 50%; top: 58%; transform: translate(-50%,-50%);
+                                width: 118px; height: 152px; border-radius: 59px 59px 12px 12px; background: #FFE600;
+                                border: 3px solid #111; }
+  .f-pic .cut { margin-top: 16px; background: #111; color: #FFE600; font-family: 'Archivo Black', sans-serif;
+                font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px;
+                transform: rotate(-2deg); display: inline-block; }
+  .f-ctrl { flex: 1; }
+  .f-lab { font-family: 'Archivo Black', sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #111; }
+  .f-input { margin-top: 10px; background: #fff; border: 3px solid #111; padding: 14px 16px; font-size: 17px;
+             font-weight: 600; color: #111; }
+  .f-scribble { margin-top: 6px; height: 7px; background: repeating-linear-gradient(135deg, #FF2E88 0 7px, transparent 7px 13px); }
+  .f-ideas { margin-top: 14px; display: flex; gap: 8px; }
+  .f-ideas span { font-size: 12px; font-weight: 700; background: #fff; border: 3px solid #111; padding: 7px 12px; }
+  .f-ideas span:nth-child(1) { transform: rotate(-2deg); background: #00D5FF; }
+  .f-ideas span:nth-child(3) { transform: rotate(2.5deg); background: #FFE600; }
+  .f-chips { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 9px; }
+  .f-chips .chip { font-family: 'Archivo Black', sans-serif; font-size: 12px; text-transform: uppercase;
+                   letter-spacing: .06em; background: #fff; border: 3px solid #111; padding: 9px 14px;
+                   box-shadow: 4px 4px 0 #111; }
+  .f-chips .chip.on { background: #FF2E88; color: #fff; transform: rotate(-3deg); }
+  .f-chips .chip:nth-child(2) { transform: rotate(1.8deg); }
+  .f-chips .chip:nth-child(4) { transform: rotate(-1.4deg); }
+  .f-consent { margin-top: 22px; display: flex; gap: 11px; align-items: flex-start; background: #fff;
+               border: 3px dashed #111; padding: 13px 15px; }
+  .f-consent i { width: 20px; height: 20px; border: 3px solid #111; background: #00D5FF; flex: none; }
+  .f-consent p { font-size: 12px; line-height: 1.45; color: #222; font-weight: 500; }
+  .f-foot { margin-top: 24px; display: flex; align-items: center; gap: 16px; }
+  .f-go { background: #111; color: #FFE600; font-family: Shrikhand, serif; font-size: 22px; padding: 16px 30px;
+          transform: rotate(-1.2deg); box-shadow: 7px 7px 0 #FF2E88; }
+  .f-cancel { font-family: 'Archivo Black', sans-serif; font-size: 12px; text-transform: uppercase;
+              letter-spacing: .1em; border-bottom: 4px solid #FF2E88; padding-bottom: 2px; }
+  .f-cost { margin-left: auto; font-family: 'Archivo Black', sans-serif; font-size: 13px; background: #FFE600;
+            border: 3px solid #111; padding: 9px 13px; transform: rotate(1.5deg); }
+
+  .f-shop { width: 420px; background: #F7F3E8; border: 4px solid #111; box-shadow: 14px 14px 0 #FFE600; }
+  .f-shop .hd { padding: 20px 22px; border-bottom: 4px solid #111; background: #00D5FF; }
+  .f-shop .hd .f-headline { font-size: 30px; margin-top: 8px; }
+  .f-shop .tot { padding: 15px 22px; background: #111; color: #FFE600; display: flex;
+                 justify-content: space-between; align-items: baseline; border-bottom: 4px solid #111; }
+  .f-shop .tot span { font-family: 'Archivo Black', sans-serif; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+  .f-shop .tot b { font-family: Shrikhand, serif; font-size: 20px; font-weight: 400; }
+  .f-shop .r { padding: 14px 22px; border-bottom: 3px solid #111; display: flex; align-items: center; gap: 12px; background: #fff; }
+  .f-shop .r:nth-child(odd) { background: #F7F3E8; }
+  .f-shop .r .sw { width: 36px; height: 44px; border: 3px solid #111; background: #FF2E88; flex: none; }
+  .f-shop .r .nm { font-family: 'Archivo Black', sans-serif; font-size: 13px; text-transform: uppercase; }
+  .f-shop .r .mt { font-size: 11px; color: #6f6a5e; margin-top: 3px; font-weight: 600; }
+  .f-shop .r .amt { margin-left: auto; font-family: 'Archivo Black', sans-serif; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<!-- ============ D ============ -->
+<div class="direction d">
+  <div class="about">
+    <h2>D · Loud Sticker</h2>
+    <p>Round 1's Sticker Pop grown up into modals. Three-pixel outlines, hard shadows, tilted chips and a burst badge that shouts what you're about to get. Pink does the shouting, acid green does the confirming.</p>
+    <div class="sw"><i style="background:#FF3D9A"></i><i style="background:#C4F000"></i><i style="background:#A6B8FF"></i><i style="background:#FFF4E4"></i></div>
+    <div class="note">Type: Unbounded Black + DM Sans — the pairing already used in Round 1.</div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="cap">Expand a look</div>
+      <div class="d-modal">
+        <div class="d-burst">+2 NEW LOOKS!</div>
+        <div class="d-top">
+          <div class="d-photo">
+            <div class="card"><div class="head"></div><div class="body"></div></div>
+            <div class="stamp">SOURCE LOOK</div>
+          </div>
+          <div class="d-head">
+            <div class="d-kicker">Expand styles</div>
+            <div class="d-title">Make it<br><em>LOUDER</em></div>
+            <div class="d-sub">Two fresh looks built from this image. Details of the person may drift over repeat edits.</div>
+            <div class="d-lab">Where should these go?</div>
+            <div class="d-input">I want bold 90s streetwear</div>
+            <div class="d-ideas"><span>Warmer</span><span>Tailored</span><span>90s street</span></div>
+          </div>
+        </div>
+        <div class="d-lab" style="margin-top:22px">Pile on accessories</div>
+        <div class="d-chiprow">
+          <div class="chip on">Belt ✓</div><div class="chip">Scarf</div><div class="chip">Bag</div>
+          <div class="chip">Jewelry</div><div class="chip">Sunglasses</div>
+        </div>
+        <div class="d-consent"><i></i><p>Send this saved image for two new edits, and analyse only the new results for searchable clothing details.</p></div>
+        <div class="d-foot">
+          <div class="d-cancel">Nope</div>
+          <div class="d-go">GENERATE 2 MORE →</div>
+        </div>
+        <div class="d-price">2 images · about $0.08 of OpenRouter credit</div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">Find similar</div>
+      <div class="d-shop">
+        <div class="hd"><div class="d-kicker" style="color:#111">Shop the look</div><div class="d-title">Distressed<br>Bomber</div></div>
+        <div class="tot"><span>Rough total</span><b>2.079–3.498 kr</b></div>
+        <div class="r"><div class="sw"></div><div><div class="nm">Cotton overshirt</div><div class="mt">3 listings · Magasin</div></div><div class="amt">180–999</div></div>
+        <div class="r"><div class="sw" style="background:#A6B8FF"></div><div><div class="nm">Cotton trousers</div><div class="mt">3 listings · Magasin</div></div><div class="amt">599–999</div></div>
+        <div class="r"><div class="sw" style="background:#FF3D9A"></div><div><div class="nm">Leather loafers</div><div class="mt">No verified price</div></div><div class="amt">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ E ============ -->
+<div class="direction e">
+  <div class="about">
+    <h2>E · Backstage Pass</h2>
+    <p>The modal is a physical object: a laminated show pass with a punched hole, a perforated tear line, a barcode and a red approval stamp. Condensed capitals, acid yellow, and the whole thing hung slightly off-square.</p>
+    <div class="sw"><i style="background:#E8FF00"></i><i style="background:#111"></i><i style="background:#E02020"></i><i style="background:#fff"></i></div>
+    <div class="note">Type: Anton + Space Grotesk for the machine-printed detail rows.</div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="cap">Expand a look</div>
+      <div class="e-modal">
+        <div class="e-top">
+          <div class="e-hole"></div>
+          <div class="e-brand">STYLELOCAL · ACCESS</div>
+          <div class="e-title">EXPAND<br><b>THIS LOOK</b></div>
+          <div class="e-meta">
+            <div><span>Admits</span><b>2 LOOKS</b></div>
+            <div><span>Cost</span><b>≈ $0.08</b></div>
+            <div><span>Source</span><b>SAVED IMG</b></div>
+          </div>
+        </div>
+        <div class="e-perf"><div class="line"></div><div class="e-notch-l"></div><div class="e-notch-r"></div></div>
+        <div class="e-body">
+          <div class="e-pic">
+            <div class="img"><div class="head"></div><div class="body"></div></div>
+            <div class="e-stamp">ADMIT 2</div>
+          </div>
+          <div class="e-right">
+            <div class="e-lab">Direction</div>
+            <div class="e-input">I want bold 90s streetwear</div>
+            <div class="e-ideas"><span>WARMER</span><span>TAILORED</span><span>90S STREET</span></div>
+            <div class="e-lab" style="margin-top:20px">Accessories</div>
+            <div class="e-chips">
+              <div class="chip on">Belt</div><div class="chip">Scarf</div><div class="chip">Bag</div>
+              <div class="chip">Jewelry</div><div class="chip">Shades</div>
+            </div>
+            <div class="e-consent"><i></i><p>Send this saved image for two new edits and analyse only the new results for searchable clothing details.</p></div>
+          </div>
+        </div>
+        <div class="e-foot">
+          <div class="e-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="e-actions"><div class="e-cancel">Cancel</div><div class="e-go">Generate 2 →</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">Find similar</div>
+      <div class="e-shop">
+        <div class="hd"><div class="e-brand">PRICE CHECK</div><div class="e-title">DISTRESSED<br><b>BOMBER</b></div></div>
+        <div class="tot"><span>Rough total</span><b>2.079–3.498 KR</b></div>
+        <div class="r"><div class="sw"></div><div><div class="nm">Cotton overshirt</div><div class="mt">3 listings · magasin.dk</div></div><div class="amt">180–999</div></div>
+        <div class="r"><div class="sw"></div><div><div class="nm">Cotton trousers</div><div class="mt">3 listings · magasin.dk</div></div><div class="amt">599–999</div></div>
+        <div class="r"><div class="sw"></div><div><div class="nm">Leather loafers</div><div class="mt">no verified price</div></div><div class="amt">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ F ============ -->
+<div class="direction f">
+  <div class="about">
+    <h2>F · Zine Cut-Up</h2>
+    <p>Cut-and-paste riso energy. The look is taped in like a polaroid, the headline is pasted on in two clashing faces, chips are scissored rectangles at odd angles, and nothing sits perfectly straight.</p>
+    <div class="sw"><i style="background:#FF2E88"></i><i style="background:#00D5FF"></i><i style="background:#FFE600"></i><i style="background:#F7F3E8"></i></div>
+    <div class="note">Type: Shrikhand for the paste-ups, Archivo Black for labels. Loudest of the three.</div>
+  </div>
+  <div class="stage">
+    <div>
+      <div class="cap">Expand a look</div>
+      <div class="f-modal">
+        <div class="f-tape tl"></div><div class="f-tape tr"></div>
+        <div class="f-kick">Expand styles</div>
+        <div class="f-headline" style="margin-top:14px">Take it <span class="pink">somewhere</span><br><span class="box">ELSE</span></div>
+        <div class="f-main">
+          <div class="f-pic">
+            <div class="polaroid"><div class="img"><div class="head"></div><div class="body"></div></div></div>
+            <div class="cut">★ Source look</div>
+          </div>
+          <div class="f-ctrl">
+            <div class="f-lab">Where should these go?</div>
+            <div class="f-input">I want bold 90s streetwear</div>
+            <div class="f-scribble"></div>
+            <div class="f-ideas"><span>Warmer</span><span>Tailored</span><span>90s street</span></div>
+            <div class="f-lab" style="margin-top:22px">Accessories</div>
+            <div class="f-chips">
+              <div class="chip on">Belt</div><div class="chip">Scarf</div><div class="chip">Bag</div>
+              <div class="chip">Jewelry</div><div class="chip">Shades</div>
+            </div>
+            <div class="f-consent"><i></i><p>Send this saved image for two new edits and analyse only the new results for searchable clothing details.</p></div>
+          </div>
+        </div>
+        <div class="f-foot">
+          <div class="f-go">Generate 2 more</div>
+          <div class="f-cancel">Cancel</div>
+          <div class="f-cost">2 IMGS ≈ $0.08</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cap">Find similar</div>
+      <div class="f-shop">
+        <div class="hd"><div class="f-kick">Price check</div><div class="f-headline">Bomber</div></div>
+        <div class="tot"><span>Rough total</span><b>2.079–3.498 kr</b></div>
+        <div class="r"><div class="sw"></div><div><div class="nm">Cotton overshirt</div><div class="mt">3 listings · Magasin</div></div><div class="amt">180–999</div></div>
+        <div class="r"><div class="sw" style="background:#00D5FF"></div><div><div class="nm">Cotton trousers</div><div class="mt">3 listings · Magasin</div></div><div class="amt">599–999</div></div>
+        <div class="r"><div class="sw" style="background:#FFE600"></div><div><div class="nm">Leather loafers</div><div class="mt">No verified price</div></div><div class="amt">—</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

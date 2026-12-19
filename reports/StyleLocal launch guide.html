@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StyleLocal launch guide</title>
+<meta name="claude:search" content="A step-by-step checklist for taking a self-hosted Next.js web app public on a single EU server with as few services as possible. It shows the minimal stack as a diagram, then numbered steps grouped in phases with tick boxes, copyable config files and a monthly cost summary. Similar to a deployment runbook or launch checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#090909);--page:light-dark(#f4f4f4,#111);--ink:light-dark(#151515,#f7f6f2);--muted:light-dark(#6c6c6c,#a9a9a9);--line:light-dark(#dedede,#343434);--act:light-dark(#111,#f7f6f2);--act-ink:light-dark(#fff,#090909);--warn:light-dark(#a4342c,#ff8a7a);--r:16px;--rs:10px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 18px}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;font-weight:800;letter-spacing:-.01em;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+.muted{color:var(--muted)}
+.hero{background:var(--page)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px}
+.figs{display:flex;flex-wrap:wrap;gap:28px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.figs b{display:block;font-size:30px;line-height:1.1;font-weight:800}
+.figs span{font-size:14px;color:var(--muted)}
+/* diagram */
+.dia{display:grid;gap:14px}
+.box{background:var(--bg);border:1.5px solid var(--ink);border-radius:var(--r);padding:16px}
+.box small{display:block;color:var(--muted);font-size:13px}
+.server{border-width:2.5px;padding:18px}
+.server>h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.server>h3 span{font-weight:500;font-size:13px;color:var(--muted)}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:480px){.chain{grid-template-columns:minmax(0,1fr)}}
+.chip{border:1px solid var(--line);border-radius:var(--rs);padding:10px 12px;background:var(--page);font-weight:600;font-size:15px}
+.chip small{font-weight:400}
+.flow{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);flex-wrap:wrap}
+.flow i{flex:1;height:2px;background:var(--ink);min-width:24px;position:relative;font-style:normal}
+.flow i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--ink);border-right:0}
+.apis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:480px){.apis{grid-template-columns:minmax(0,1fr)}}
+.apis .box{border-style:dashed;padding:12px}
+.later{opacity:.6}
+/* nav */
+nav.scroll{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+nav a{flex:none;text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px;border:1px solid var(--line)}
+nav a:hover,nav a:focus-visible{border-color:var(--ink)}
+/* progress */
+.prog{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--page);border:1px solid var(--line);overflow:hidden}
+.bar div{height:100%;background:var(--act);width:0;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+/* phases */
+.phase{border-top:1px solid var(--line)}
+.phead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;margin-bottom:18px}
+.phead .t{font-size:14px;color:var(--muted);font-weight:500}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.step.done{background:var(--page)}
+.step.done h3{text-decoration:line-through;text-decoration-thickness:1px;color:var(--muted)}
+.step input{appearance:none;width:44px;height:44px;margin:0;border:1.5px solid var(--ink);border-radius:var(--rs);cursor:pointer;display:grid;place-items:center;background:var(--bg)}
+.step input:checked{background:var(--act)}
+.step input:checked::after{content:"";width:12px;height:20px;border:solid var(--act-ink);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.step input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.step .n{font-size:13px;color:var(--muted);font-weight:500}
+.step p{margin:4px 0 0}
+.step ul{margin:6px 0 0;padding-left:20px}
+.warn{color:var(--warn);font-weight:500}
+.code{margin-top:10px;border:1px solid var(--line);border-radius:var(--rs);overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px;background:var(--page);font-size:13px;color:var(--muted)}
+.code button{font:500 14px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.code button:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+pre{margin:0;padding:12px;overflow-x:auto;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg)}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+/* costs */
+.costs{background:var(--act);color:var(--act-ink)}
+.costs .muted{color:inherit;opacity:.7}
+.rows{display:grid;gap:10px;margin-top:18px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:14px;align-items:center}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .track{grid-column:1/-1;order:3}}
+.track{height:14px;border-radius:99px;background:color-mix(in srgb,var(--act-ink) 18%,transparent);overflow:hidden}
+.track div{height:100%;background:var(--act-ink);border-radius:99px}
+.row b{font-size:18px;white-space:nowrap}
+.skip{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+.skip div{border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.skip b{display:block}
+footer{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+<div class="wrap">
+<div>
+<h1>StyleLocal launch guide</h1>
+<p class="lead">The fastest EU-only route to a public StyleLocal is <b>one Hetzner server</b> running the app exactly as it runs today, behind Caddy for HTTPS, with three EU APIs doing the AI and email work.</p>
+<p>Setting up the server takes an afternoon. Most of the time goes into the code changes in phase 3, because the app is built for a single owner. Launch as a free private beta first, so payments and VAT can wait until people are actually using it.</p>
+<div class="figs">
+<div><b>1</b><span>server vendor</span></div>
+<div><b>3</b><span>EU APIs</span></div>
+<div><b>€15–50</b><span>a month to host</span></div>
+<div><b>0</b><span>containers or extra services</span></div>
+</div>
+</div>
+
+<div class="dia" aria-label="Diagram of the minimal stack">
+<div class="flow"><span>Visitor's phone or browser</span><i></i><span>stylelocal.dk</span></div>
+<div class="box server">
+<h3>Hetzner Cloud server <span>Debian 13 · 4 GB · Germany or Finland</span></h3>
+<div class="chain">
+<div class="chip">Caddy<small class="muted"><br>HTTPS, certificates renew automatically</small></div>
+<div class="chip">StyleLocal<small class="muted"><br>next start, run by systemd</small></div>
+<div class="chip">Local disk<small class="muted"><br>SQLite, images, ONNX model</small></div>
+</div>
+<p class="muted" style="margin:12px 0 0;font-size:14px">Also from Hetzner: cloud firewall and daily backups of the whole server. Object storage comes later.</p>
+</div>
+<div class="apis">
+<div class="box"><b>Mistral</b><small>Vision and outfit planning (France)</small></div>
+<div class="box"><b>Black Forest Labs</b><small>Try-on image edits (Germany)</small></div>
+<div class="box"><b>Brevo</b><small>Sign-in emails (France)</small></div>
+</div>
+<div class="apis">
+<div class="box later"><b>QuickPay</b><small>Phase 5: cards and MobilePay (Denmark)</small></div>
+<div class="box later"><b>Partner-ads</b><small>Phase 5: product feed in place of scraping (Denmark)</small></div>
+<div class="box later"><b>Dinero</b><small>Phase 5: bookkeeping (Denmark)</small></div>
+</div>
+</div>
+</div>
+</section>
+
+<nav class="scroll" aria-label="Sections">
+<a href="#accounts">1 Accounts</a><a href="#server">2 Server</a><a href="#code">3 Multi-user code</a><a href="#beta">4 Private beta</a><a href="#money">5 Charging</a><a href="#costs">Costs</a>
+</nav>
+
+<section class="band" style="padding-bottom:0">
+<div class="wrap">
+<div class="prog"><div class="bar" aria-hidden="true"><div id="pbar"></div></div><span id="ptext" class="muted">0 of 0 done</span></div>
+<p class="muted" style="font-size:14px">Ticks are saved in this browser only.</p>
+</div>
+</section>
+
+<div id="phases"></div>
+
+<section class="band costs" id="costs">
+<div class="wrap">
+<h2>Hosting costs about €15–50 a month at launch</h2>
+<p class="muted">Rough monthly estimates for hosting only. They exclude VAT, AI API spending and payment fees. GPU and small-item prices haven't been checked against live price pages.</p>
+<div class="rows" id="crows"></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>Left out on purpose, until there's a reason</h2>
+<p class="muted">Each of these is one more thing to learn, pay for and keep running. Add one only when you hit the problem it solves.</p>
+<div class="skip" id="skip"></div>
+</div>
+</section>
+
+<footer class="band" style="padding-top:0">
+<div class="wrap">
+<p>Based on the research in <code>reports/StyleLocal deployment and marketing.md</code>. Prices and legal points come partly from secondary sources. Confirm VAT, consumer-law and GDPR details with a Danish lawyer or revisor, and get written confirmation from Black Forest Labs and Mistral about where data is processed and how long it is kept.</p>
+</div>
+</footer>
+
+<script>
+{
+const C = {
+unit: `[Unit]
+Description=StyleLocal
+After=network-online.target
+
+[Service]
+User=stylelocal
+WorkingDirectory=/srv/stylelocal
+EnvironmentFile=/etc/stylelocal.env
+ExecStart=/srv/stylelocal/node_modules/.bin/next start -H 127.0.0.1 -p 8765
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target`,
+caddy: `stylelocal.dk {
+\treverse_proxy 127.0.0.1:8765
+\trequest_body {
+\t\tmax_size 25MB
+\t}
+}`,
+install: `apt update && apt install -y nodejs npm caddy git rsync
+adduser --system --group --home /srv/stylelocal stylelocal`,
+copy: `# from the current VPS: copy the code only, never the private gallery
+rsync -av --exclude node_modules --exclude .next --exclude gallery \\
+  --exclude 'gallery.sqlite3*' --exclude generated --exclude items \\
+  --exclude config.json --exclude '*.log' --exclude '*.png' \\
+  /root/projects/fashion_website/ root@NEW_SERVER_IP:/srv/stylelocal/`,
+build: `cd /srv/stylelocal && chown -R stylelocal:stylelocal .
+sudo -u stylelocal npm ci && sudo -u stylelocal npm run build`,
+env: `# /etc/stylelocal.env  (chmod 600, owned by root)
+# These are the names the new code in phase 3 should read.
+APP_ORIGIN=https://stylelocal.dk
+MISTRAL_API_KEY=...
+BFL_API_KEY=...
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_USER=...
+SMTP_PASS=...
+BETTER_AUTH_SECRET=...   # openssl rand -hex 32
+NODE_ENV=production`,
+start: `systemctl daemon-reload && systemctl enable --now stylelocal
+systemctl reload caddy
+journalctl -u stylelocal -f   # watch the log`,
+deploy: `#!/usr/bin/env bash
+# /srv/stylelocal/deploy.sh: run after pushing new code to the server.
+# A restart drops any batch that is generating, so deploy when it's quiet.
+set -euo pipefail
+cd /srv/stylelocal
+sudo -u stylelocal npm ci
+sudo -u stylelocal npm run build
+systemctl restart stylelocal`
+};
+
+const P = [
+{id:"accounts", t:"Set up accounts and paperwork", time:"About 1–2 hours, plus waiting for approvals", s:[
+{h:"Register the business", p:"Register a CVR number at virk.dk. A sole proprietorship (enkeltmandsvirksomhed) is free to register. An ApS needs DKK 20,000 in share capital but protects you personally, which is worth considering for an app that handles face photos. You need a CVR number for business accounts, invoices and data processing agreements."},
+{h:"Open a Hetzner account and sign its data processing agreement", p:"Hetzner provides the server, firewall, backups and later object storage, all on one bill. Sign the data processing agreement in the Hetzner console. It's the first entry in your list of sub-processors."},
+{h:"Create a Mistral API key", p:"Sign up for Mistral's API platform. Accept the data processing agreement, then check the data retention and no-training settings before any user photo is sent."},
+{h:"Create a Black Forest Labs API key", p:"This replaces fal and OpenRouter for the try-on edits. <span class='warn'>Get written confirmation from Black Forest Labs that processing happens in the EU and how long inputs are kept.</span> If they can't confirm EU processing, the stack isn't EU-only."},
+{h:"Buy the domain", p:"Register a .dk domain with any Danish registrar. Expect an identity check with MitID for a .dk domain. Leave the DNS settings until step 8."},
+{h:"Set up Brevo for sign-in emails", p:"The free plan covers a beta. Create an SMTP key, and after step 8, verify your domain (the SPF and DKIM records Brevo shows you) so sign-in links don't land in spam."}
+]},
+{id:"server", t:"Put the app on a server", time:"About 2 hours", s:[
+{h:"Create the server", p:"In Hetzner Cloud, choose Falkenstein or Nuremberg (Germany) or Helsinki (Finland), Debian 13, about 4 GB of RAM, your SSH key, and tick <b>Backups</b> (daily copies of the whole server). Add a Hetzner Cloud Firewall that allows ports 80 and 443 from anywhere, and 22 from your own IP only.", x:"<p class='muted'>Hetzner has limited new servers in some sizes since mid-2026. If none are available, pick the next size up, or use Scaleway in Paris with the same steps.</p><p class='muted'>Your current VPS can also work, but only if the company behind it is based in the EU and the server is in an EU data centre.</p>"},
+{h:"Point the domain at the server", p:"At your registrar, add an A record for the domain with the server's IPv4 address, plus an AAAA record with its IPv6 address."},
+{h:"Install the software and create a service user", p:"Debian's own packages are enough. You don't need Docker, Node version managers or a deploy platform. Debian 13's Node.js meets Next.js 16's minimum, and sharp and onnxruntime-node work on Debian as they do now.", c:["install"]},
+{h:"Copy the code across", p:"Copy only the code. <span class='warn'>Don't copy <code>gallery/</code>, the database or <code>config.json</code>:</span> they hold your private photos and your personal API keys. The public app starts with an empty database.", c:["copy"]},
+{h:"Install and build", p:"Build the app the same way the run script does today.", c:["build"]},
+{h:"Store the secrets", p:"Put the keys in a root-only environment file instead of the Profile page. Visitors must never see or enter keys.", c:["env"]},
+{h:"Run the app as a system service", p:"Save this as <code>/etc/systemd/system/stylelocal.service</code>. It replaces <code>./run</code>: systemd starts the app at boot and restarts it if it crashes. The app stays bound to 127.0.0.1, so only Caddy can reach it.", c:["unit"]},
+{h:"Turn on HTTPS with Caddy", p:"Replace <code>/etc/caddy/Caddyfile</code> with this. Caddy gets and renews the TLS certificate by itself. The 25 MB limit leaves room for a full-body photo upload.", c:["caddy","start"]},
+{h:"Check it from your phone", p:"Open the domain on mobile data, not Wi-Fi. <span class='warn'>The page will refuse requests at this point.</span> That's expected: <code>src/lib/guard.ts</code> only accepts loopback hosts. Phase 3 is what makes it safe to open up."}
+]},
+{id:"code", t:"Make the app safe for more than one user", time:"Estimate 1–2 weeks of focused work", s:[
+{h:"Open the request guard to your own domain only", p:"In <code>src/lib/guard.ts</code>, have <code>assertLocal</code> accept the host from <code>APP_ORIGIN</code> instead of only loopback. Keep the same-origin and JSON-only checks for state-changing requests."},
+{h:"Add sign-in with Better Auth", p:"Better Auth runs inside the app, uses the SQLite file you already have, and sends magic links by email through Brevo. It isn't a separate service. Sign-up asks the person to confirm they are 18 or older."},
+{h:"Give every look an owner", p:"Add a <code>user_id</code> to the looks, items and descriptions tables, store files under <code>gallery/&lt;userId&gt;/</code>, and check ownership in every API route and in the image routes (<code>gallery/[file]</code>, <code>gallery-thumb/[file]</code>, <code>generated/[file]</code>). Today anyone who reaches the app counts as its owner."},
+{h:"Move API keys and model settings to the server", p:"Remove the key field and model pickers from Profile for normal users, so the app reads the keys from the environment. Keep model choice as an admin-only setting, or fix it in code."},
+{h:"Switch to the EU AI providers", p:"Add a Mistral adapter for planning, palettes and descriptions, and a Black Forest Labs adapter for image edits, next to the existing ones in <code>src/lib/openrouter.ts</code> and <code>settings.ts</code>. <span class='warn'>Test them on your own gallery photos first,</span> to check that the face, pose and background survive the edits."},
+{h:"Replace the single global batch with a per-user queue", p:"The app currently runs one batch at a time for everyone. Give each person their own queue, keep a global limit on how many edits run at once, and add a free allowance per account, such as a set number of images, with a rate limit."},
+{h:"Add the legal must-haves", p:"These are the minimum for a public launch in the EU:", ul:["A visible 'AI-generated' label on every output, plus machine-readable marking (AI Act Art. 50, in force now). Keep the provider's C2PA metadata when sharp re-saves images, or add your own","Explicit consent for the photo upload, plus an 'this is me, or I have their permission' checkbox","Refuse images of children and nude images. Keep the providers' own safety filters on and add a report button","A privacy policy, terms, 'delete look' and 'delete my account', and a short DPIA and list of sub-processors"]},
+{h:"Decide what to do about shopping links", p:"Scraping Magasin is fine on your own laptop but risky for a public service. For the beta, either keep 'Find similar' as a plain search link, or apply to Partner-ads and use its product feed. If the links earn commission, label them 'Reklamelinks' above the links."}
+]},
+{id:"beta", t:"Run a free, invite-only beta", time:"2–4 weeks of real use", s:[
+{h:"Invite 10–30 people with free credits only", p:"No payments means no checkout, VAT or withdrawal-right handling yet, so you can learn whether people use it before building any of that. Aim invites at people with an upcoming occasion, such as a wedding, julefrokost or a new job."},
+{h:"Ship updates with one script", p:"Push or rsync new code to the server, then run this.", c:["deploy"]},
+{h:"Watch the logs and the bill", p:"Use <code>journalctl -u stylelocal</code> for errors and Hetzner's graphs for memory. Compare Mistral and Black Forest Labs spending against the number of images made, to confirm the cost per image before you set prices."},
+{h:"Add continuous database backup once the data matters", p:"Hetzner's daily backups can lose up to a day of data. When real users depend on it, add Litestream: one program that streams the SQLite file to Hetzner Object Storage, so recovery is to within seconds."}
+]},
+{id:"money", t:"Start charging", time:"About 1 week", s:[
+{h:"Sell credit packs through QuickPay", p:"QuickPay is a Danish payment company that takes cards and MobilePay. It doesn't handle VAT for you (it isn't a merchant of record), so you register and file VAT yourself. Show prices in DKK including 25% VAT."},
+{h:"Handle the 14-day withdrawal right properly", p:"At checkout, add an unticked box where the buyer agrees to immediate delivery and accepts losing the withdrawal right. Repeat that wording in the receipt email. Refunding unused credits within 14 days is the safe default."},
+{h:"Register for VAT and set up bookkeeping", p:"Register for VAT once sales pass DKK 50,000 in 12 months, and use the EU One-Stop-Shop (OSS) once sales to other EU countries pass €10,000 a year. Dinero or Billy handles the bookkeeping. <span class='warn'>Check the details with a revisor.</span>"}
+]}
+];
+
+const COST = [
+["Launch, ~100 users, image API", 15, 50, "€15–50"],
+["Growth, ~10,000 users, image API", 60, 150, "€60–150"],
+["Your own GPU, billed per use", 50, 300, "+€50–300"],
+["Your own GPU, running 24/7", 1000, 2000, "+€1,000–2,000"]
+];
+const SKIP = [
+["Docker, Dokploy, Coolify","systemd and Debian packages already do the job on one server."],
+["Postgres, object storage for images","SQLite and the local disk handle one server well, and Hetzner backs them up."],
+["CDN, Cloudflare, Bunny","Caddy serves a small user base fine. Add Bunny (Slovenia) if images load slowly abroad."],
+["Analytics, Sentry, uptime tools","Server logs cover the beta. Add self-hosted Matomo or GlitchTip later."],
+["Stripe, Paddle","Both are non-EU companies. A free beta doesn't need payments at all."],
+["Your own GPU","It costs about €1,000 a month or more until you have steady traffic. Use the Black Forest Labs API until then."]
+];
+
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+let n = 0;
+document.getElementById("phases").innerHTML = P.map((ph,i) => `
+<section class="band phase" id="${ph.id}"><div class="wrap">
+<div class="phead"><h2>Phase ${i+1}: ${ph.t}</h2><span class="t">${ph.time}</span></div>
+<ol class="steps">${ph.s.map(st => { n++; return `
+<li class="step" id="s${n}w"><input type="checkbox" id="s${n}" aria-label="Step ${n} done">
+<div><span class="n">Step ${n}</span><h3>${st.h}</h3><p>${st.p}</p>
+${st.ul ? `<ul>${st.ul.map(x=>`<li>${x}</li>`).join("")}</ul>` : ""}
+${st.x || ""}
+${(st.c||[]).map(k => `<div class="code"><header><span>${k === "env" ? "/etc/stylelocal.env" : "shell / config"}</span><button type="button" data-k="${k}">Copy</button></header><pre>${esc(C[k])}</pre></div>`).join("")}
+</div></li>`}).join("")}</ol></div></section>`).join("");
+
+document.getElementById("crows").innerHTML = COST.map(([l,a,b,t]) => `
+<div class="row"><span>${l}</span><div class="track"><div style="margin-left:${a/2000*100}%;width:${Math.max((b-a)/2000*100,1.5)}%"></div></div><b>${t}</b></div>`).join("");
+document.getElementById("skip").innerHTML = SKIP.map(([a,b]) => `<div><b>${a}</b><span class="muted">${b}</span></div>`).join("");
+
+const KEY = "stylelocal-launch-guide";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+const boxes = [...document.querySelectorAll(".step input")];
+const upd = () => {
+  const d = boxes.filter(b => b.checked).length;
+  document.getElementById("pbar").style.width = (d / boxes.length * 100) + "%";
+  document.getElementById("ptext").textContent = `${d} of ${boxes.length} done`;
+  boxes.forEach(b => b.closest(".step").classList.toggle("done", b.checked));
+};
+boxes.forEach(b => {
+  b.checked = !!saved[b.id];
+  b.addEventListener("change", () => {
+    saved[b.id] = b.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+    upd();
+  });
+});
+upd();
+
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-k]");
+  if (!btn) return;
+  try { await navigator.clipboard.writeText(C[btn.dataset.k]); btn.textContent = "Copied"; }
+  catch (err) { btn.textContent = "Select and copy"; }
+  setTimeout(() => btn.textContent = "Copy", 1600);
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
